@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "author": "Books Horse",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-uno", "id": "uno", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo1", "top": -165.2, "left": -38.4, "attrs": {} },
+    { "type": "wokwi-servo", "id": "servo2", "top": -203.6, "left": 220.8, "attrs": {} }
+  ],
+  "connections": [
+    [ "servo1:GND", "uno:GND.1", "black", [ "h-28.8", "v86.4", "h182.4" ] ],
+    [ "servo1:V+", "uno:5V", "red", [ "h-67.2", "v355.3", "h259.2" ] ],
+    [ "servo1:PWM", "uno:A0", "green", [ "h-19.2", "v413", "h278.4" ] ],
+    [ "servo2:GND", "servo1:GND", "black", [ "h-48", "v-19.2", "h-211.2" ] ],
+    [ "servo2:V+", "uno:5V", "red", [ "h-57.6", "v336.1" ] ],
+    [ "servo2:PWM", "uno:6", "green", [ "h0" ] ]
+  ],
+  "dependencies": {}
+}
