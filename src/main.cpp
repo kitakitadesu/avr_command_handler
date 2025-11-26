@@ -2,14 +2,27 @@
 #include <Servo.h>
 
 // ----------------- Pins & Config -----------------
-// Adapted for Arduino Uno
-const int in1 = 2;
-const int in2 = 4;
-const int pwm1 = 3; // PWM Pin
+// Adapted for Arduino Uno with 4 Motors (2x L298N)
 
-const int in3 = 7;
-const int in4 = 8;
-const int pwm2 = 5; // PWM Pin
+// Front Left Motor (L298N #1 A)
+const int fl_in1 = 2;
+const int fl_in2 = 4;
+const int fl_pwm = 3;
+
+// Front Right Motor (L298N #1 B)
+const int fr_in1 = 7;
+const int fr_in2 = 8;
+const int fr_pwm = 5;
+
+// Back Left Motor (L298N #2 A)
+const int bl_in1 = 12;
+const int bl_in2 = 13;
+const int bl_pwm = 6;
+
+// Back Right Motor (L298N #2 B)
+const int br_in1 = A0; // 14
+const int br_in2 = A1; // 15
+const int br_pwm = 11;
 
 const int servo1Pin = 9;
 const int servo2Pin = 10;
@@ -46,8 +59,11 @@ public:
 
 class Robot {
 private:
-    Motor leftMotor;
-    Motor rightMotor;
+    Motor frontLeft;
+    Motor frontRight;
+    Motor backLeft;
+    Motor backRight;
+    
     Servo servo1;
     Servo servo2;
     int servo1Angle;
@@ -60,8 +76,10 @@ private:
     int currentRSpeed;
 
 public:
-    Robot() : leftMotor(in1, in2, pwm1),
-              rightMotor(in3, in4, pwm2),
+    Robot() : frontLeft(fl_in1, fl_in2, fl_pwm),
+              frontRight(fr_in1, fr_in2, fr_pwm),
+              backLeft(bl_in1, bl_in2, bl_pwm),
+              backRight(br_in1, br_in2, br_pwm),
               servo1Angle(90), initialized(false),
               currentLDir("stop"), currentRDir("stop"),
               currentLSpeed(0), currentRSpeed(0) {}
@@ -69,8 +87,10 @@ public:
     void begin() {
         if (initialized) return;
         
-        leftMotor.begin();
-        rightMotor.begin();
+        frontLeft.begin();
+        frontRight.begin();
+        backLeft.begin();
+        backRight.begin();
         
         servo1.attach(servo1Pin);
         servo1.write(servo1Angle);
@@ -93,8 +113,13 @@ public:
         currentLSpeed = lspeed;
         currentRSpeed = rspeed;
 
-        leftMotor.drive(ldir, lspeed);
-        rightMotor.drive(rdir, rspeed);
+        // Left side motors
+        frontLeft.drive(ldir, lspeed);
+        backLeft.drive(ldir, lspeed);
+
+        // Right side motors
+        frontRight.drive(rdir, rspeed);
+        backRight.drive(rdir, rspeed);
     }
 
     void adjustSpeed(int delta) {
@@ -109,8 +134,11 @@ public:
         currentLSpeed = newLSpeed;
         currentRSpeed = newRSpeed;
         
-        leftMotor.drive(currentLDir.c_str(), currentLSpeed);
-        rightMotor.drive(currentRDir.c_str(), currentRSpeed);
+        frontLeft.drive(currentLDir.c_str(), currentLSpeed);
+        backLeft.drive(currentLDir.c_str(), currentLSpeed);
+        
+        frontRight.drive(currentRDir.c_str(), currentRSpeed);
+        backRight.drive(currentRDir.c_str(), currentRSpeed);
     }
 
     void setServo1(int angle) {
